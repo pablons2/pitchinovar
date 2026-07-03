@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pitch Instituto Inovar - Sistema de Agendamento</title>
+    <!-- Google Fonts: Montserrat + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            /* Instituto Inovar Design System */
+            --inovar-navy:   #1B1C4B;
+            --inovar-teal:   #19A598;
+            --inovar-blue:   #1F69EB;
+            --inovar-purple: #8536DD;
+            --inovar-light:  #F8FAFC;
+            --inovar-muted:  #64748B;
+            --inovar-border: #E2E8F0;
+            --inovar-card:   #FFFFFF;
+            --inovar-danger: #EF4444;
+
+            /* Semantic aliases */
+            --color-background: var(--inovar-light);
+            --color-foreground: var(--inovar-navy);
+            --color-primary:    var(--inovar-teal);
+            --color-secondary:  var(--inovar-blue);
+            --color-accent:     var(--inovar-purple);
+            --color-muted:      var(--inovar-muted);
+            --color-border:     var(--inovar-border);
+            --color-card:       var(--inovar-card);
+
+            /* Gradients */
+            --gradient-hero:   linear-gradient(135deg, #1B1C4B 0%, #1F69EB 60%, #19A598 100%);
+            --gradient-inovar: linear-gradient(135deg, #8536DD 0%, #1F69EB 50%, #19A598 100%);
+            --gradient-subtle: linear-gradient(to bottom, #FFFFFF, #F8FAFC);
+
+            /* Shadows */
+            --shadow-sm: 0 2px 8px -2px rgba(27, 28, 75, 0.05);
+            --shadow-md: 0 4px 20px -4px rgba(27, 28, 75, 0.08);
+            --shadow-lg: 0 10px 30px -10px rgba(27, 28, 75, 0.12);
+            --shadow-xl: 0 25px 60px -15px rgba(27, 28, 75, 0.18);
+
+            /* Radius */
+            --radius-sm: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.25rem;
+            --radius-2xl: 1.5rem;
+            --radius-3xl: 2rem;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-foreground);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Typography scale for big screen */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .display-1 {
+            font-size: clamp(3rem, 6vw, 6.5rem);
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+        }
+
+        .display-2 {
+            font-size: clamp(2.5rem, 4.5vw, 4.5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .display-3 {
+            font-size: clamp(2rem, 3.5vw, 3.5rem);
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .lead {
+            font-size: clamp(1.25rem, 2vw, 2rem);
+            font-weight: 500;
+            line-height: 1.5;
+            max-width: 55ch;
+        }
+
+        .body-lg {
+            font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+            line-height: 1.55;
+            max-width: 55ch;
+        }
+
+        .body-md {
+            font-size: clamp(1rem, 1.4vw, 1.35rem);
+            line-height: 1.5;
+        }
+
+        .text-muted {
+            color: var(--color-muted);
+        }
+
+        .text-white { color: #FFFFFF; }
+        .text-teal { color: var(--inovar-teal); }
+        .text-blue { color: var(--inovar-blue); }
+        .text-purple { color: var(--inovar-purple); }
+
+        /* Slide engine */
+        .presentation {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5rem 6rem;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            z-index: 0;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            z-index: 1;
+        }
+
+        .slide-content {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Slide backgrounds */
+        .slide-light {
+            background: var(--gradient-subtle);
+        }
+
+        .slide-dark {
+            background: var(--gradient-hero);
+            color: #FFFFFF;
+        }
+
+        .slide-dark h1,
+        .slide-dark h2,
+        .slide-dark h3,
+        .slide-dark .display-1,
+        .slide-dark .display-2,
+        .slide-dark .display-3 {
+            color: #FFFFFF;
+        }
+
+        .slide-dark .text-muted {
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        /* Decorative elements */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.35;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .slide-dark .orb {
+            opacity: 0.2;
+        }
+
+        /* Logo mark */
+        .logo-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 5rem;
+            height: 5rem;
+            border-radius: var(--radius-2xl);
+            background: var(--inovar-teal);
+            color: #FFFFFF;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.75rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .logo-mark img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slide-dark .logo-mark {
+            background: #FFFFFF;
+            color: var(--inovar-navy);
+        }
+
+        /* Slide indicator */
+        .slide-indicator {
+            position: absolute;
+            top: 2.5rem;
+            left: 3rem;
+            font-size: clamp(0.85rem, 1.2vw, 1rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--inovar-teal);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .slide-indicator::before {
+            content: '';
+            width: 2.5rem;
+            height: 0.25rem;
+            border-radius: 2px;
+            background: var(--gradient-inovar);
+        }
+
+        .slide-dark .slide-indicator {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .slide-dark .slide-indicator::before {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Section labels */
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--inovar-teal);
+            margin-bottom: 1.25rem;
+        }
+
+        .slide-dark .eyebrow {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* Layout helpers */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        /* GIF-focused layout: larger media, tighter text column */
+        .grid-gif {
+            display: grid;
+            grid-template-columns: 1.35fr 0.65fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .centered {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-2xl);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-dark {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+        }
+
+        .card-dark:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Icon containers */
+        .icon-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4.5rem;
+            height: 4.5rem;
+            border-radius: 50%;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .icon-circle.teal {
+            background: rgba(25, 165, 152, 0.12);
+            color: var(--inovar-teal);
+        }
+
+        .icon-circle.blue {
+            background: rgba(31, 105, 235, 0.12);
+            color: var(--inovar-blue);
+        }
+
+        .icon-circle.purple {
+            background: rgba(133, 54, 221, 0.12);
+            color: var(--inovar-purple);
+        }
+
+        .icon-circle.navy {
+            background: rgba(27, 28, 75, 0.08);
+            color: var(--inovar-navy);
+        }
+
+        .slide-dark .icon-circle {
+            background: rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+        }
+
+        /* Feature lists */
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            font-size: clamp(1rem, 1.5vw, 1.5rem);
+        }
+
+        .feature-list li i {
+            font-size: 1.5rem;
+            color: var(--inovar-teal);
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+
+        .slide-dark .feature-list li i {
+            color: #FFFFFF;
+        }
+
+        /* Numbered steps */
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            background: var(--gradient-inovar);
+            color: #FFFFFF;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Media container */
+        .media-container {
+            background: var(--color-card);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-2xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            aspect-ratio: 16 / 9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .media-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .media-large {
+            aspect-ratio: 16 / 9.5;
+            min-height: 52vh;
+            width: 100%;
+        }
+
+        /* Show full GIF without cropping */
+        .media-contain {
+            aspect-ratio: auto;
+            min-height: auto;
+            background: linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%);
+        }
+
+        .media-contain img {
+            object-fit: contain;
+            padding: 1rem;
+            max-height: 52vh;
+            transform: none !important;
+        }
+
+        /* Vertical layout for slides that need text above + media below */
+        .stack-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2.5rem;
+            width: 100%;
+            text-align: center;
+        }
+
+        .stack-vertical .text-block {
+            max-width: 900px;
+        }
+
+        .stack-vertical .media-container {
+            width: 100%;
+            max-width: 1200px;
+            max-height: 55vh;
+        }
+
+        .media-container:hover img {
+            transform: scale(1.03);
+        }
+
+        .media-container.media-contain:hover img {
+            transform: none;
+        }
+
+        .media-fallback {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--color-muted);
+            font-size: 1rem;
+            z-index: 1;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .media-fallback i {
+            font-size: 3rem;
+            color: var(--inovar-teal);
+        }
+
+        /* CTA buttons */
+        .btn-group {
+            display: inline-flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            border-radius: var(--radius-xl);
+            font-size: clamp(1rem, 1.4vw, 1.25rem);
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            cursor: default;
+        }
+
+        .btn-primary {
+            background: var(--inovar-teal);
+            color: #FFFFFF;
+            box-shadow: 0 8px 24px rgba(25, 165, 152, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(25, 165, 152, 0.45);
+        }
+
+        .btn-outline {
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: #FFFFFF;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Pain points */
+        .pain-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .pain-card {
+            text-align: center;
+            padding: 2.5rem;
+            border-radius: var(--radius-2xl);
+            background: var(--color-card);
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pain-card h3 {
+            font-size: clamp(1.25rem, 1.8vw, 1.8rem);
+            margin-bottom: 0.75rem;
+            color: var(--inovar-navy);
+        }
+
+        /* Stats / big numbers */
+        .stat-number {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(3rem, 5vw, 5rem);
+            font-weight: 900;
+            line-height: 1;
+            background: var(--gradient-inovar);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Navigation controls */
+        .nav-controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 0.75rem;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .presentation:hover .nav-controls,
+        .nav-controls:focus-within {
+            opacity: 1;
+        }
+
+        .nav-btn {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 50%;
+            border: none;
+            background: rgba(27, 28, 75, 0.85);
+            color: #FFFFFF;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, transform 0.2s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        .nav-btn:hover {
+            background: var(--inovar-teal);
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 6px;
+            background: var(--gradient-inovar);
+            transition: width 0.4s ease;
+            z-index: 100;
+        }
+
+        .progress-dots {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.75rem;
+            z-index: 100;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid rgba(27, 28, 75, 0.3);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .progress-dot.active {
+            background: var(--inovar-teal);
+            border-color: var(--inovar-teal);
+            transform: scale(1.2);
+        }
+
+        .slide-dark .progress-dot {
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .slide-dark .progress-dot.active {
+            background: #FFFFFF;
+            border-color: #FFFFFF;
+        }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            font-size: 0.85rem;
+            color: var(--color-muted);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .presentation:hover .keyboard-hint {
+            opacity: 1;
+        }
+
+        .slide-dark .keyboard-hint {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Staggered animations */
+        .animate-item {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .active .animate-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .active .animate-item:nth-child(1) { transition-delay: 0.05s; }
+        .active .animate-item:nth-child(2) { transition-delay: 0.12s; }
+        .active .animate-item:nth-child(3) { transition-delay: 0.19s; }
+        .active .animate-item:nth-child(4) { transition-delay: 0.26s; }
+        .active .animate-item:nth-child(5) { transition-delay: 0.33s; }
+        .active .animate-item:nth-child(6) { transition-delay: 0.40s; }
+        .active .animate-item:nth-child(7) { transition-delay: 0.47s; }
+        .active .animate-item:nth-child(8) { transition-delay: 0.54s; }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            .slide,
+            .animate-item,
+            .card,
+            .btn,
+            .nav-btn,
+            .progress-bar,
+            .progress-dot {
+                transition: none !important;
+                animation: none !important;
+            }
+
+            .animate-item {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* Responsive: keep usable on smaller screens */
+        @media (max-width: 1200px) {
+            .slide {
+                padding: 3rem;
+            }
+
+            .grid-2,
+            .grid-gif {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .pain-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .media-container,
+            .media-large {
+                max-height: 42vh;
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .slide {
+                padding: 2rem;
+                justify-content: flex-start;
+                overflow-y: auto;
+            }
+
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-controls {
+                opacity: 1;
+                bottom: 1rem;
+                right: 1rem;
+            }
+
+            .progress-dots {
+                display: none;
+            }
+
+            .keyboard-hint {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="presentation" id="presentation" role="region" aria-label="Apresentação Pitch Instituto Inovar">
+        <!-- Progress bar -->
+        <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+
+        <!-- Progress dots -->
+        <div class="progress-dots" id="progressDots" aria-hidden="true"></div>
+
+        <!-- Keyboard hint -->
+        <div class="keyboard-hint" aria-hidden="true">
+            <i class="bi bi-keyboard"></i>
+            <span>Use <strong>←</strong> <strong>→</strong> ou <strong>Espaço</strong> para navegar</span>
+        </div>
+
+        <!-- Navigation controls -->
+        <div class="nav-controls" role="group" aria-label="Navegação dos slides">
+            <button class="nav-btn" id="prevBtn" aria-label="Slide anterior">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <button class="nav-btn" id="nextBtn" aria-label="Próximo slide">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+
+        <!-- SLIDE 1: IMPACTO -->
+        <section class="slide slide-dark active" id="slide-1" aria-label="Slide 1: Impacto">
+            <div class="orb" style="width: 50vw; height: 50vw; top: -10vw; right: -10vw; background: var(--inovar-purple);"></div>
+            <div class="orb" style="width: 200vw; height: 200vw; bottom: -10vw; left: -10vw; background: var(--inovar-teal);"></div>
+            <div class="slide-content centered">
+                <img src="icon-512.png" alt="Instituto Inovar" class="animate-item logo-mark">
+                <div class="animate-item eyebrow"><i class="bi bi-stars"></i> Instituto Inovar</div>
+                <h1 class="animate-item display-1 text-white" style="margin-bottom: 1.5rem;">
+                    Saúde, Educação e Impacto Social<br>ao alcance de todos
+                </h1>
+                <p class="animate-item lead text-white" style="opacity: 0.85; margin-bottom: 3rem;">
+                    Sistema Unificado de Agendamento de Consultas e Serviços Sociais: uma plataforma limpa para quem usa, blindada por uma arquitetura de segurança implacável.
+                </p>
+                <div class="animate-item btn-group">
+                    <span class="btn btn-primary"><i class="bi bi-calendar-check"></i> Agendamento inteligente</span>
+                    <span class="btn btn-outline"><i class="bi bi-shield-check"></i> LGPD by Design</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: O DESAFIO -->
+        <section class="slide slide-light" id="slide-2" aria-label="Slide 2: O Desafio">
+            <div class="slide-indicator">01 / O Desafio</div>
+            <div class="slide-content">
+                <div class="centered" style="margin-bottom: 4rem;">
+                    <div class="animate-item eyebrow"><i class="bi bi-exclamation-triangle"></i> Problema</div>
+                    <h2 class="animate-item display-2">A gestão de atendimentos exige segurança e clareza</h2>
+                    <p class="animate-item lead text-muted">Instituições sociais lidam com dados sensíveis, múltiplos perfis e alta demanda. Sem um sistema unificado, o risco de vazamento e o desperdício de tempo são inevitáveis.</p>
+                </div>
+                <div class="animate-item pain-grid">
+                    <div class="pain-card">
+                        <div class="icon-circle navy"><i class="bi bi-person-lines-fill"></i></div>
+                        <h3>Fragmentação</h3>
+                        <p class="body-md text-muted">Agendas espalhadas em planilhas, bloquinhos e mensagens informais.</p>
+                    </div>
+                    <div class="pain-card">
+                        <div class="icon-circle navy"><i class="bi bi-shield-exclamation"></i></div>
+                        <h3>Vulnerabilidade</h3>
+                        <p class="body-md text-muted">Dados pessoais expostos sem controle de acesso, auditoria ou criptografia.</p>
+                    </div>
+                    <div class="pain-card">
+                        <div class="icon-circle navy"><i class="bi bi-hourglass-split"></i></div>
+                        <h3>Ineficiência</h3>
+                        <p class="body-md text-muted">Profissionais e cidadãos perdem tempo com processos manuais e repetitivos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: A SOLUÇÃO -->
+        <section class="slide slide-dark" id="slide-3" aria-label="Slide 3: A Solução">
+            <div class="orb" style="width: 45vw; height: 45vw; top: -15vw; left: -10vw; background: var(--inovar-blue);"></div>
+            <div class="slide-indicator">02 / A Solução</div>
+            <div class="slide-content">
+                <div class="centered" style="margin-bottom: 4rem;">
+                    <div class="animate-item eyebrow"><i class="bi bi-lightbulb"></i> Solução</div>
+                    <h2 class="animate-item display-2">Um sistema unificado para cada ator</h2>
+                    <p class="animate-item lead" style="opacity: 0.85;">A plataforma conecta cidadãos, profissionais, gestores, diretores e administradores em uma única experiência segura.</p>
+                </div>
+                <div class="animate-item grid-4">
+                    <div class="card card-dark centered">
+                        <div class="icon-circle teal"><i class="bi bi-person"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">Cidadão</h3>
+                        <p class="body-md" style="opacity: 0.8;">Auto-cadastro, agendamento expresso e acompanhamento de consultas.</p>
+                    </div>
+                    <div class="card card-dark centered">
+                        <div class="icon-circle blue"><i class="bi bi-stethoscope"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">Profissional</h3>
+                        <p class="body-md" style="opacity: 0.8;">Gestão visual da agenda, bloqueios e exceções com poucos cliques.</p>
+                    </div>
+                    <div class="card card-dark centered">
+                        <div class="icon-circle purple"><i class="bi bi-kanban"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">Gestor</h3>
+                        <p class="body-md" style="opacity: 0.8;">Dashboard da equipe, relatórios e acompanhamento de desempenho.</p>
+                    </div>
+                    <div class="card card-dark centered">
+                        <div class="icon-circle teal"><i class="bi bi-shield-lock"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">Admin</h3>
+                        <p class="body-md" style="opacity: 0.8;">RBAC, auditoria, logs imutáveis e controle de infraestrutura.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: SEGURANÇA E LGPD -->
+        <section class="slide slide-light" id="slide-4" aria-label="Slide 4: Segurança e LGPD">
+            <div class="slide-indicator">03 / Segurança</div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div>
+                        <div class="animate-item eyebrow"><i class="bi bi-shield-lock"></i> Privacidade by Design</div>
+                        <h2 class="animate-item display-2">Conformidade LGPD<br>em cada camada</h2>
+                        <p class="animate-item lead text-muted">Dados sensíveis tratados com o rigor técnico exigido pela legislação, com proteção de ponta a ponta.</p>
+
+                        <ul class="animate-item feature-list" style="margin-top: 2.5rem;">
+                            <li><i class="bi bi-person-check"></i> <span><strong>RBAC granular</strong> — cinco perfis estritos baseados no menor privilégio.</span></li>
+                            <li><i class="bi bi-fingerprint"></i> <span><strong>Sessões seguras</strong> — bcrypt 12, JWT curta duração e refresh tokens httpOnly.</span></li>
+                            <li><i class="bi bi-clock-history"></i> <span><strong>Auditoria imutável</strong> — quem, quando, IP e diff completo de cada alteração.</span></li>
+                            <li><i class="bi bi-activity"></i> <span><strong>Rate limiting</strong> — proteção em aplicação e infraestrutura contra força bruta.</span></li>
+                        </ul>
+                    </div>
+                    <div class="animate-item centered">
+                        <div class="card" style="padding: 3rem;">
+                            <div class="stat-number">5</div>
+                            <p class="display-3" style="font-size: 1.75rem; margin-bottom: 0.5rem;">perfis de acesso</p>
+                            <p class="body-md text-muted">Cliente, Profissional, Gerente, Diretor e Admin</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: FLUXO DO PROFISSIONAL -->
+        <section class="slide slide-light" id="slide-5" aria-label="Slide 5: Fluxo do Profissional">
+            <div class="slide-indicator">04 / Profissional</div>
+            <div class="slide-content">
+                <div class="stack-vertical">
+                    <div class="text-block">
+                        <div class="animate-item eyebrow"><i class="bi bi-calendar-range"></i> Autonomia Técnica</div>
+                        <h2 class="animate-item display-2">Gestão de tempo sem atrito</h2>
+                        <p class="animate-item lead text-muted">O profissional define seu ritmo de trabalho de forma visual, com controle total sobre dias, slots e exceções.</p>
+                    </div>
+                    <div class="animate-item media-container media-large media-contain">
+                        <div class="media-fallback">
+                            <i class="bi bi-play-circle"></i>
+                            <span>Exibição: profissional_agenda.gif</span>
+                        </div>
+                        <img src="profissional_agenda.gif" onerror="this.style.display='none';" alt="Demonstração do painel do profissional">
+                    </div>
+                    <ul class="animate-item feature-list" style="display: inline-flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-top: 0.5rem;">
+                        <li><i class="bi bi-check-circle"></i> <span>Painel corporativo em <code>/professional</code></span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Grade semanal interativa</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Bloqueios e exceções nativos</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 6: FLUXO DO CIDADÃO -->
+        <section class="slide slide-light" id="slide-6" aria-label="Slide 6: Fluxo do Cidadão">
+            <div class="slide-indicator">05 / Cidadão</div>
+            <div class="slide-content">
+                <div class="stack-vertical">
+                    <div class="text-block">
+                        <div class="animate-item eyebrow"><i class="bi bi-person-plus"></i> Experiência do Usuário</div>
+                        <h2 class="animate-item display-2">Jornada fluida do cidadão</h2>
+                        <p class="animate-item lead text-muted">Da descoberta do serviço à confirmação da vaga: uma esteira de conversão sem barreiras cognitivas, pensada na acessibilidade.</p>
+                    </div>
+                    <div class="animate-item media-container media-large media-contain">
+                        <div class="media-fallback">
+                            <i class="bi bi-play-circle"></i>
+                            <span>Exibição: cliente_agendamento.gif</span>
+                        </div>
+                        <img src="cliente_agendamento.gif" onerror="this.style.display='none';" alt="Demonstração da jornada do cliente">
+                    </div>
+                    <ul class="animate-item feature-list" style="display: inline-flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-top: 0.5rem;">
+                        <li><i class="bi bi-check-circle"></i> <span>Auto-cadastro em 3 etapas</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Agendamento expresso</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Filtro por área e especialista</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 7: TECNOLOGIA -->
+        <section class="slide slide-dark" id="slide-7" aria-label="Slide 7: Tecnologia">
+            <div class="orb" style="width: 45vw; height: 45vw; bottom: -15vw; right: -10vw; background: var(--inovar-teal);"></div>
+            <div class="slide-indicator">06 / Tecnologia</div>
+            <div class="slide-content">
+                <div class="centered" style="margin-bottom: 3.5rem;">
+                    <div class="animate-item eyebrow"><i class="bi bi-cpu"></i> Infraestrutura</div>
+                    <h2 class="animate-item display-2">Stack moderna e soberana</h2>
+                    <p class="animate-item lead" style="opacity: 0.85;">Arquitetura limpa em containers, pronta para escalar e manter a soberania tecnológica do Instituto.</p>
+                </div>
+                <div class="animate-item grid-3">
+                    <div class="card card-dark centered">
+                        <div class="icon-circle teal"><i class="bi bi-braces"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">Backend</h3>
+                        <p class="body-md" style="opacity: 0.8;">Go, Chi Router, Clean Architecture, testes com cobertura mínima de 70%.</p>
+                    </div>
+                    <div class="card card-dark centered">
+                        <div class="icon-circle blue"><i class="bi bi-window"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">Frontend</h3>
+                        <p class="body-md" style="opacity: 0.8;">Next.js 14, TypeScript, Tailwind, shadcn/ui, TanStack Query e Zod.</p>
+                    </div>
+                    <div class="card card-dark centered">
+                        <div class="icon-circle purple"><i class="bi bi-hdd-stack"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">Infra</h3>
+                        <p class="body-md" style="opacity: 0.8;">PostgreSQL 16, Redis 7, Nginx e Docker Compose em ambiente isolado.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 8: PRÓXIMOS PASSOS -->
+        <section class="slide slide-light" id="slide-8" aria-label="Slide 8: Próximos Passos">
+            <div class="slide-content centered">
+                <div class="animate-item eyebrow"><i class="bi bi-rocket-takeoff"></i> Entrega de Valor</div>
+                <h2 class="animate-item display-2" style="margin-bottom: 1.5rem;">Pronto para produção</h2>
+                <p class="animate-item lead text-muted" style="max-width: 65ch; margin-bottom: 3.5rem;">
+                    Uma infraestrutura moderna baseada em containers isolados, desenhada para garantir a soberania tecnológica do Instituto Inovar e a segurança total de seus assistidos.
+                </p>
+                <div class="animate-item grid-3" style="width: 100%; max-width: 1100px;">
+                    <div class="card centered">
+                        <div class="icon-circle teal"><i class="bi bi-check2-all"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">Certificados</h3>
+                        <p class="body-md text-muted">TLS de produção configurado e pronto para validação.</p>
+                    </div>
+                    <div class="card centered">
+                        <div class="icon-circle blue"><i class="bi bi-envelope-check"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">SMTP Real</h3>
+                        <p class="body-md text-muted">Integração de e-mail transacional para confirmações e notificações.</p>
+                    </div>
+                    <div class="card centered">
+                        <div class="icon-circle purple"><i class="bi bi-graph-up-arrow"></i></div>
+                        <h3 class="display-3" style="font-size: 1.5rem;">Escala</h3>
+                        <p class="body-md text-muted">Arquitetura preparada para crescimento de usuários e áreas.</p>
+                    </div>
+                </div>
+                <div class="animate-item" style="margin-top: 4rem;">
+                    <span class="btn btn-primary" style="font-size: 1.5rem; padding: 1.25rem 2.5rem;">
+                        <i class="bi bi-arrow-right-circle"></i>
+                        Instituto Inovar: tecnologia a serviço da comunidade
+                    </span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const slides = document.querySelectorAll('.slide');
+            const total = slides.length;
+            let current = 0;
+
+            const progressBar = document.getElementById('progressBar');
+            const progressDots = document.getElementById('progressDots');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            function createDots() {
+                progressDots.innerHTML = '';
+                slides.forEach((_, index) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'progress-dot';
+                    dot.setAttribute('aria-label', `Ir para slide ${index + 1}`);
+                    dot.addEventListener('click', () => goTo(index));
+                    progressDots.appendChild(dot);
+                });
+            }
+
+            function update() {
+                slides.forEach((slide, index) => {
+                    slide.classList.toggle('active', index === current);
+                    slide.setAttribute('aria-hidden', index === current ? 'false' : 'true');
+                });
+
+                progressBar.style.width = `${((current + 1) / total) * 100}%`;
+
+                const dots = progressDots.querySelectorAll('.progress-dot');
+                dots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === current);
+                });
+
+                if (prevBtn) prevBtn.disabled = current === 0;
+                if (nextBtn) nextBtn.disabled = current === total - 1;
+            }
+
+            function goTo(index) {
+                if (index < 0 || index >= total) return;
+                current = index;
+                update();
+            }
+
+            function next() {
+                if (current < total - 1) goTo(current + 1);
+            }
+
+            function prev() {
+                if (current > 0) goTo(current - 1);
+            }
+
+            function handleKey(e) {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+                switch (e.key) {
+                    case 'ArrowRight':
+                    case 'ArrowDown':
+                    case 'PageDown':
+                    case ' ':
+                        e.preventDefault();
+                        next();
+                        break;
+                    case 'ArrowLeft':
+                    case 'ArrowUp':
+                    case 'PageUp':
+                        e.preventDefault();
+                        prev();
+                        break;
+                    case 'Home':
+                        e.preventDefault();
+                        goTo(0);
+                        break;
+                    case 'End':
+                        e.preventDefault();
+                        goTo(total - 1);
+                        break;
+                }
+            }
+
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            function handleTouchStart(e) {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }
+
+            function handleTouchEnd(e) {
+                const touchEndX = e.changedTouches[0].screenX;
+                const touchEndY = e.changedTouches[0].screenY;
+                const deltaX = touchEndX - touchStartX;
+                const deltaY = touchEndY - touchStartY;
+
+                if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+                    if (deltaX < 0) next();
+                    else prev();
+                }
+            }
+
+            // Initialize
+            createDots();
+            update();
+
+            if (prevBtn) prevBtn.addEventListener('click', prev);
+            if (nextBtn) nextBtn.addEventListener('click', next);
+
+            document.addEventListener('keydown', handleKey);
+            document.addEventListener('touchstart', handleTouchStart, { passive: true });
+            document.addEventListener('touchend', handleTouchEnd, { passive: true });
+
+            // Prevent default scroll behavior in fullscreen presentation
+            document.addEventListener('wheel', (e) => {
+                e.preventDefault();
+            }, { passive: false });
+        })();
+    </script>
+</body>
+</html>
